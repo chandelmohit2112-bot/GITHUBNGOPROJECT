@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>SciVision — Simulation Console</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div class="scanlines" aria-hidden="true"></div>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-mark">◈</span>
+    <span class="brand-name">SciVision</span>
+    <span class="brand-tag">SIMULATION CONSOLE</span>
+  </div>
+  <nav class="topnav">
+    <a href="#" class="nav-item is-active" data-tab="home">Home</a>
+    <a href="#" class="nav-item" data-tab="simulations">Simulations</a>
+    <a href="#" class="nav-item" data-tab="graphs">Graphs</a>
+    <a href="#" class="nav-item" data-tab="reports">Reports</a>
+    <a href="#" class="nav-item" data-tab="settings">Settings</a>
+  </nav>
+  <div class="status-cluster">
+    <span class="status-dot" id="statusDot"></span>
+    <span class="status-label" id="statusLabel">ENGINE IDLE</span>
+  </div>
+</header>
+
+<main class="console" id="simView">
+
+  <!-- LEFT: Simulation Panel -->
+  <section class="panel sim-panel" aria-label="Simulation panel">
+    <h2 class="panel-title"><span class="tick">01</span> Simulation Panel</h2>
+    <ul class="domain-list" id="domainList">
+      <li class="domain-item is-active" data-domain="physics">
+        <span class="domain-icon">⟁</span>
+        <span class="domain-name">Physics</span>
+        <span class="domain-freq">kinematics · dynamics</span>
+      </li>
+      <li class="domain-item" data-domain="electronics">
+        <span class="domain-icon">⚡</span>
+        <span class="domain-name">Electronics</span>
+        <span class="domain-freq">circuits · signals</span>
+      </li>
+      <li class="domain-item" data-domain="mathematics">
+        <span class="domain-icon">∑</span>
+        <span class="domain-name">Mathematics</span>
+        <span class="domain-freq">modeling · series</span>
+      </li>
+    </ul>
+
+    <div class="param-block">
+      <h3 class="param-title">Input Parameters</h3>
+      <div class="field">
+        <label for="velocity">Velocity <span class="unit">m/s</span></label>
+        <input type="number" id="velocity" placeholder="0.00" step="0.1" />
+      </div>
+      <div class="field">
+        <label for="mass">Mass <span class="unit">kg</span></label>
+        <input type="number" id="mass" placeholder="0.00" step="0.1" />
+      </div>
+      <div class="field">
+        <label for="time">Time <span class="unit">s</span></label>
+        <input type="number" id="time" placeholder="0.00" step="0.1" />
+      </div>
+      <button class="run-btn" id="runBtn">
+        <span class="run-btn-icon">▶</span> Run Simulation
+      </button>
+    </div>
+  </section>
+
+  <!-- RIGHT: Visualization -->
+  <section class="panel viz-panel" aria-label="Visualization">
+    <div class="viz-header">
+      <h2 class="panel-title"><span class="tick">02</span> Visualization</h2>
+      <div class="viz-modes" id="vizModes">
+        <button class="mode-btn is-active" data-mode="line">Line Graph</button>
+        <button class="mode-btn" data-mode="bar">Bar Chart</button>
+        <button class="mode-btn" data-mode="heat">Heatmap</button>
+        <button class="mode-btn" data-mode="3d">3D Plot</button>
+      </div>
+    </div>
+
+    <div class="scope-frame">
+      <canvas id="scopeCanvas"></canvas>
+      <div class="scope-readout">
+        <span id="scopeDomainLabel">PHYSICS.SIG</span>
+        <span id="scopeSweepLabel">SWEEP 10ms/div</span>
+      </div>
+    </div>
+
+    <div class="results-strip">
+      <h3 class="param-title"><span class="tick">03</span> Results</h3>
+      <div class="results-grid">
+        <div class="result-cell">
+          <span class="result-label">Maximum Speed</span>
+          <span class="result-value" id="resSpeed">— m/s</span>
+        </div>
+        <div class="result-cell">
+          <span class="result-label">Average Force</span>
+          <span class="result-value" id="resForce">— N</span>
+        </div>
+        <div class="result-cell">
+          <span class="result-label">Energy</span>
+          <span class="result-value" id="resEnergy">— J</span>
+        </div>
+      </div>
+      <div class="export-row">
+        <button class="export-btn" id="exportPdf">⇓ Export PDF</button>
+        <button class="export-btn" id="exportCsv">⇓ Export CSV</button>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- REPORTS VIEW -->
+<main class="console" id="reportsView" style="display: none;">
+  <section class="panel report-panel" style="grid-column: span 2;">
+    <div class="report-topbar">
+      <h2 class="panel-title"><span class="tick">📊</span> Simulation Report Archive</h2>
+      <button class="export-btn" id="reportExportPdf">⇓ Export Report PDF</button>
+    </div>
+    
+    <div id="reportPlaceholder" class="report-placeholder">
+      <p>No active simulation data loaded. Please run a simulation on the console first.</p>
+    </div>
+    
+    <div id="reportContent" class="report-content" style="display: none;">
+      <div class="report-meta-grid">
+        <div class="report-meta-card">
+          <h3 class="param-title" style="margin-top: 0; padding-top: 0; border-top: none;">Simulation Configuration</h3>
+          <div id="reportParamsList" class="report-meta-list">
+            <!-- Dynamically populated parameters -->
+          </div>
+        </div>
+        
+        <div class="report-meta-card">
+          <h3 class="param-title" style="margin-top: 0; padding-top: 0; border-top: none;">Final Analysis Results</h3>
+          <div id="reportResultsList" class="report-meta-list">
+            <!-- Dynamically populated results -->
+          </div>
+        </div>
+      </div>
+      
+      <h3 class="param-title" style="margin-top: 24px;">Visualization Analytics (All Graphs)</h3>
+      <div class="report-graphs-grid">
+        <div class="report-graph-card">
+          <div class="report-graph-title">Line Graph</div>
+          <canvas id="reportCanvasLine" width="480" height="280"></canvas>
+        </div>
+        <div class="report-graph-card">
+          <div class="report-graph-title">Bar Chart</div>
+          <canvas id="reportCanvasBar" width="480" height="280"></canvas>
+        </div>
+        <div class="report-graph-card">
+          <div class="report-graph-title">Heatmap</div>
+          <canvas id="reportCanvasHeat" width="480" height="280"></canvas>
+        </div>
+        <div class="report-graph-card">
+          <div class="report-graph-title">3D Plot</div>
+          <canvas id="reportCanvas3d" width="480" height="280"></canvas>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footbar">
+  <span>Scientific Engine → Data Processing → Visualization &amp; Analytics</span>
+  <span class="repo-link">⌥ Open Source Repository</span>
+</footer>
+
+<script src="js/script.js"></script>
+</body>
+</html>
